@@ -21,7 +21,7 @@ Trzy strony tworzą jedno uniwersum i mają ten sam cienki pas na górze: **Post
 **Kanały** (V Cancrosa Entertainment) i — ukryte — **Studio** (V_Cancrosa-YouTube-Create).
 
 - Źródło pasa: folder `uni/` w repo **V_Cancrosa-One-and-Fursonas**. Kopie: `assets/uni/` w Entertainment i `site/uni/` w YouTube-Create.
-  Zmieniasz tylko źródło, potem kopiujesz cały folder `uni/` bez zmian.
+  Zmieniasz tylko źródło.
 - Na stronie: `<link rel="stylesheet" href="…/uni/universe.css">` i `<script src="…/uni/universe.js" data-site="fursony|entertainment|studio" defer></script>`.
 - Pas chowa się przy przewijaniu w dół, wraca przy przewijaniu w górę i mówi językiem strony.
 - Ukryte przejście do studia: pięć szybkich kliknięć w znak (punkt nad trzema kreskami) albo wpisanie na klawiaturze „studio”.
@@ -30,6 +30,27 @@ Trzy strony tworzą jedno uniwersum i mają ten sam cienki pas na górze: **Post
 - Licznik odwiedzin: pas sam dokłada skrypt Cloudflare Web Analytics (bez ciasteczek), ale tylko na `v-cancrosa.github.io`
   i nigdy w studiu. Bramka (repo `v-cancrosa.github.io`) ma ten sam skrypt wpisany na stałe.
   Wyniki: panel Cloudflare → Web Analytics → v-cancrosa.github.io.
+- Kopie `uni/` w pozostałych repo aktualizują się same (workflow `sync-uni.yml` tam, co 3 godziny).
+
+## Ochrona przed zabieraniem artu i scrapingiem
+
+Pełnej blokady na stronie statycznej nie ma — kto się uprze, weźmie plik z sieci. Jest za to tarcie, a każdy,
+kto próbuje, dostaje odpowiedź od postaci, **u której próbuje** (Vince, Chip, Ragnar, Toro, Myr, Zarin;
+na stronie głównej odpowiada ten, kto akurat jest w domu; na Kanałach — „norka”).
+
+- `uni/guard.js` (ładuje go `universe.js`; nie działa w studiu):
+  prawy klik / przytrzymanie / przeciągnięcie obrazka → zamiast „Zapisz obraz” dymek z kwestią postaci i linkiem do „Narysowali”;
+  Ctrl/Cmd+S → postać odmawia; kopiowanie dłuższego tekstu (120+ znaków) → podpis i adres strony w schowku;
+  druk i „zapisz jako PDF” → obrazki znikają, zostaje notka o artystach; przeglądarka sterowana automatem → wabik
+  „TO NIE JEST ART” zamiast artu; konsola → krótka wiadomość od postaci.
+  Tekst da się zaznaczać, klawiatura i czytniki ekranu działają jak dotąd.
+- Każda strona ma `<meta name="robots" content="noai, noimageai">`, `<meta name="tdm-reservation" content="1">`
+  i niewidoczny link-pułapkę `.uni-trap` do `/archiwum/` (labirynt dla botów łamiących `robots.txt` — w repo bramy).
+- Obrazy w `img/` mają w środku metadane XMP (bezstratnie, piksele bez zmian): prawa autorskie, warunki użycia,
+  IPTC „Data Mining: prohibited” i link do listy artystów; wycinki w `img/art/` także nazwisko artysty.
+  Zostają w pliku po pobraniu. Nowy obraz: `narzedzia/xmp.py` w prywatnym repo studia.
+- `robots.txt` (boty AI, kopiarki stron, wyszukiwarka obrazów) i `.well-known/tdmrep.json` leżą w repo bramy
+  `v-cancrosa.github.io` — działają dla całej domeny.
 
 Efekty zaadaptowane z CodePen (MIT) i ich autorzy: `CREDITS.md`. W kodzie każda adaptacja ma komentarz ze źródłem.
 

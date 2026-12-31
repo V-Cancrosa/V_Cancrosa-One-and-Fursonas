@@ -15,6 +15,9 @@
 
    Licznik odwiedzin: Cloudflare Web Analytics (bez ciasteczek, bez danych osobowych).
    Ładuje się tylko na v-cancrosa.github.io i nigdy w studiu.
+
+   Strażnik (guard.js): odpowiedź postaci przy próbie zapisania artu, podpis przy kopiowaniu,
+   druk bez obrazków, wabik dla automatów. Ładuje go ten plik; w studiu nie działa.
    ========================================================================== */
 (() => {
   const me = document.currentScript;
@@ -105,6 +108,14 @@
     new MutationObserver(render).observe(root, { attributes: true, attributeFilter: ["lang", "data-lang"] });
   }
   if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
+
+  // Strażnik (guard.js obok): utrudnia zabieranie artu i kopiowanie. Nigdy w studiu — tam właściciel zapisuje, co chce.
+  if (site !== "studio" && me && me.src) {
+    const g = document.createElement("script");
+    g.src = new URL("guard.js", me.src).href;
+    g.dataset.site = site;
+    document.head.appendChild(g);
+  }
 
   // Licznik odwiedzin — jeden skrypt Cloudflare dla całego v-cancrosa.github.io
   if (site !== "studio" && location.hostname === HOME && !document.querySelector("script[data-cf-beacon]")) {

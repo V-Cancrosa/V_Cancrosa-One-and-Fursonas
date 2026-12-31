@@ -70,3 +70,33 @@ html.uni-up .uni { transform: translateY(-100%); }
   .uni-mark.tap .dot, .uni-links .uni-studio { animation: none; }
 }
 @media print { .uni { display: none; } body { padding-top: 0; } }
+
+/* ---------- Strażnik (guard.js) ---------- */
+/* Pułapka dla botów, które ignorują robots.txt — link poza ekranem, niewidoczny i niedostępny dla ludzi */
+.uni-trap { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+
+/* Obrazków nie da się przeciągnąć ani przytrzymać do menu „Zapisz” (iOS) */
+html[data-guard] img, html[data-guard] video { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: none; }
+
+/* Dymek z kwestią postaci */
+.uni-guard {
+  position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 200; box-sizing: border-box;
+  width: max-content; max-width: min(34rem, calc(100vw - 2rem)); padding: .75rem 1rem .75rem 1.1rem;
+  background: rgba(7, 8, 11, .94); color: var(--uni-cream); border: 1px solid rgba(255,255,255,.08); border-left: 3px solid var(--g, var(--uni-gold));
+  border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font: 400 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; text-align: left;
+  opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+}
+.uni-guard.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.uni-guard a { color: var(--g, var(--uni-gold)); font-weight: 600; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .uni-guard { transition: none; } }
+
+/* Druk i „zapisz jako PDF”: tekst tak, obrazki nie — zamiast nich notka o artystach */
+@media print {
+  html[data-guard] img, html[data-guard] picture, html[data-guard] video, html[data-guard] canvas,
+  html[data-guard] iframe, html[data-guard] svg image { visibility: hidden !important; }
+  html[data-guard] * { background-image: none !important; }
+  html[data-guard] body::before { content: attr(data-guard-note); display: block; margin: 0 0 1rem; padding: .6rem .8rem;
+    border: 1px solid #999; font: 400 11pt/1.4 system-ui, sans-serif; color: #000; }
+  .uni-guard { display: none !important; }
+}
