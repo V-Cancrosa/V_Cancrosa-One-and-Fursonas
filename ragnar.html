@@ -640,6 +640,15 @@
     } else step();
     renderThread();
   }
+  // Druk: cała rozmowa od razu — na papierze nie ma na co czekać
+  function finish() {
+    clearTimeout(tTimer); phoneObs.disconnect();
+    thread.textContent = "";
+    THREAD.forEach((_, i) => addMsg(i));
+    thread.querySelector(".call-card b").textContent = mmss(40 * 60 + 12);
+    tIdx = THREAD.length; tState = "done"; renderThread();
+  }
+  addEventListener("beforeprint", () => { if (tState !== "done") finish(); });
   phone.addEventListener("click", e => { if (!e.target.closest("#replayBtn") && tState === "playing") fast = true; });
   replayBtn.addEventListener("click", play);
   const phoneObs = new IntersectionObserver(([e]) => { if (e.isIntersecting && tState === "idle") { phoneObs.disconnect(); play(); } }, { threshold: .55 });

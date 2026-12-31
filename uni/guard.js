@@ -8,7 +8,8 @@
      i mówi, gdzie jest autor artu;
    - Ctrl/Cmd+S (zapis strony) → postać odmawia;
    - kopiowanie dłuższego tekstu → do schowka dopisuje się podpis i adres strony;
-   - druk / „zapisz jako PDF” → obrazki znikają, zostaje notka o artystach (style w universe.css);
+   - druk / „zapisz jako PDF” → obrazki znikają: w siatkach razem z miejscem, a tam, gdzie obraz był główną
+     treścią, zostaje niska ramka z podpisem „art: … — obraz tylko online”; na górze notka o artystach;
    - przeglądarka sterowana automatem (navigator.webdriver, HeadlessChrome) → zamiast artu dostaje
      wabik z /archiwum/ (ten sam, który dostają boty łamiące robots.txt);
    - otwarta konsola → krótka wiadomość od postaci.
@@ -17,6 +18,10 @@
    Wyłącznik dla właściciela: wpisanie na klawiaturze hasła (poza polami formularzy) przełącza strażnika
    on/off na tym urządzeniu — zapamiętane w localStorage, więc obowiązuje na wszystkich stronach domeny.
    W kodzie jest tylko skrót hasła (FNV-1a), nie samo hasło.
+
+   Druk (zawsze, także przy wyłączonym strażniku): przed drukiem strona dostaje nagłówek (nazwa, postać,
+   pełny adres), przyklejone paski i nakładki znikają, <details> bez formularzy się otwierają, linki
+   zewnętrzne pokazują adres, próbki kolorów drukują się w kolorze. Po druku wszystko wraca. Style: universe.css.
    ========================================================================== */
 (() => {
   const me = document.currentScript;
@@ -94,9 +99,11 @@
   };
   const line = k => V[who][lang()][k];
   const UI = {
-    pl: { guardOff: "Strażnik wyłączony na tym urządzeniu — prawy klik, zapis, druk i kopiowanie działają normalnie. To samo hasło włącza go z powrotem.",
+    pl: { online: "obraz tylko online", ill: "Ilustracja", prArt: "art:",
+          guardOff: "Strażnik wyłączony na tym urządzeniu — prawy klik, zapis, druk i kopiowanie działają normalnie. To samo hasło włącza go z powrotem.",
           guardOn: "Strażnik włączony.", who: "Narysowali →", credits: "Napisy końcowe →", print: "Obrazy na tej stronie należą do ich artystów i nie są drukowane. Lista autorów: " },
-    en: { guardOff: "Guard off on this device — right-click, saving, printing and copying work normally. The same password turns it back on.",
+    en: { online: "image online only", ill: "Illustration", prArt: "art by",
+          guardOff: "Guard off on this device — right-click, saving, printing and copying work normally. The same password turns it back on.",
           guardOn: "Guard on.", who: "Drawn by →", credits: "Credits →", print: "The pictures on this page belong to their artists and are not printed. Artist list: " },
   };
 
@@ -156,6 +163,7 @@
         on = !on;
         try { on ? localStorage.removeItem(OFF) : localStorage.setItem(OFF, "1"); } catch (err) {}
         apply();
+        note();
         say(UI[lang()][on ? "guardOn" : "guardOff"], false, "#e6ac60");
       }
       return;
@@ -176,10 +184,92 @@
     e.preventDefault();
   });
 
-  // Notka do druku (CSS chowa obrazki i wyświetla ją na górze)
-  function note() { document.body && (document.body.dataset.guardNote = UI[lang()].print + credits()); }
-  addEventListener("beforeprint", note);
+  /* ---------- Druk ---------- */
+  const SITE_NAME = site === "entertainment" ? "V Cancrosa Entertainment" : "The One Above Them";
+  const abs = u => { try { const x = new URL(u, location.href); return x.host + x.pathname + x.hash; } catch (e) { return u; } };
+  // Nagłówek pierwszej strony i notka o artystach (body::before w universe.css)
+  function note() {
+    if (!document.body) return;
+    const t = document.title.split(/\s+[—·|–-]\s+/)[0].trim();
+    document.body.dataset.prHead = SITE_NAME + (t && t !== SITE_NAME ? " · " + t : "") + " — " + abs(location.pathname);
+    if (on) document.body.dataset.guardNote = UI[lang()].print + abs(credits());
+    else delete document.body.dataset.guardNote;
+  }
   new MutationObserver(note).observe(root, { attributes: true, attributeFilter: ["lang", "data-lang"] });
+
+  let undo = [];
+  const setAttr = (el, k, v) => { undo.push(() => el.removeAttribute(k)); el.setAttribute(k, v); };
+  const shortUrl = h => { try { const u = new URL(h, location.href); return (u.host.replace(/^www\./, "") + u.pathname).replace(/\/$/, ""); } catch (e) { return ""; } };
+  const visibleText = el => (el.innerText || "").replace(/\s+/g, " ").trim();
+
+  // Podpis obrazka: data-caption przycisku powiększenia, a jak go nie ma — „art: X” / „art by X” z najbliższej karty
+  function caption(img) {
+    for (let el = img, i = 0; el && el !== document.body && i < 4; el = el.parentElement, i++) {
+      const c = el.matches("[data-caption]") ? el : el.querySelector(":scope > [data-caption]");
+      if (c) return c.dataset.caption;
+    }
+    const box = img.closest("figure, article, li, section");
+    const m = box && visibleText(box).match(/\bart(?:\s+by|:)\s+([^·•|—\n]{2,40}?)(?=\s*(?:[·•|—(]|$|\s{2}))/i);
+    return m ? "art by " + m[1].trim() : "";
+  }
+
+  function prepPrint() {
+    unprep();
+    note();
+    const T = UI[lang()];
+    root.classList.add("uni-print");
+    undo.push(() => root.classList.remove("uni-print"));
+    const all = [...document.body.querySelectorAll("*")];
+    const cs = all.map(el => getComputedStyle(el));
+    all.forEach((el, i) => {
+      const c = cs[i];
+      // przyklejone paski, nakładki, przyciski „do góry” — znikają; sticky w treści — zwykły przepływ
+      if (c.position === "fixed") setAttr(el, "data-pr", "hide");
+      else if (c.position === "sticky") setAttr(el, "data-pr", "flow");
+      // próbki kolorów (małe, bez tekstu, z kolorowym tłem) — drukują się w kolorze
+      else if (c.backgroundColor !== "rgba(0, 0, 0, 0)" && el.offsetWidth && el.offsetWidth <= 140 && el.offsetHeight <= 140 && !visibleText(el) && !el.querySelector("img"))
+        setAttr(el, "data-pr", "swatch");
+    });
+    // <details> bez formularzy — otwarte
+    document.querySelectorAll("details:not([open])").forEach(d => {
+      if (d.querySelector("form, input, textarea, iframe")) return;
+      d.open = true; undo.push(() => { d.open = false; });
+    });
+    // Linki zewnętrzne: krótki adres po tekście (bez pasków, przycisków i linków, które już pokazują adres)
+    document.querySelectorAll('a[href^="http"]').forEach(a => {
+      if (a.closest('.uni, nav, header.nav, button, [data-pr="hide"]') || a.classList.contains("uni-trap")) return;
+      const u = new URL(a.href);
+      if (u.host === location.host && u.pathname.split("/")[1] === location.pathname.split("/")[1]) return;
+      const txt = visibleText(a), su = shortUrl(a.href);
+      if (!txt || !su || txt.toLowerCase().includes(su.split("/")[0])) return;
+      setAttr(a, "data-pr-href", su);
+    });
+    if (!on) return;
+    // Strażnik: obrazki nie idą na papier. Małe (siatki, miniatury) znikają razem z miejscem,
+    // duże (główna treść) zostawiają niską ramkę z podpisem.
+    document.querySelectorAll("img").forEach(img => {
+      if (!img.getAttribute("src") || img.closest('[data-pr="hide"], .uni, .uni-pr-ph')) return;
+      let box = img;
+      while (box.parentElement && box.parentElement !== document.body && box.parentElement.querySelectorAll("img").length === 1 &&
+             !visibleText(box.parentElement) && !box.parentElement.matches("main, section, article, li, figure, a")) box = box.parentElement;
+      setAttr(box, "data-pr-img", "x");
+      // siatka (karty, galerie, kafle): obok są inne karty z obrazkami → bez ramki, zostaje sam tekst karty
+      const card = img.closest("figure, li, article") || img.closest(".zoom, a") || box;
+      const inGrid = card.parentElement && [...card.parentElement.children].filter(c => c !== card && c.querySelector("img")).length > 0;
+      const r = img.getBoundingClientRect();
+      const big = (r.width >= 260 && r.height >= 160) || +img.getAttribute("width") >= 600;
+      if (inGrid || !big) return;
+      const cap = caption(img).replace(/\bart by\b/i, T.prArt);
+      const ph = document.createElement("div");
+      ph.className = "uni-pr-ph";
+      ph.textContent = (cap || T.ill) + " — " + T.online;
+      box.before(ph);
+      undo.push(() => ph.remove());
+    });
+  }
+  function unprep() { undo.reverse().forEach(f => f()); undo = []; }
+  addEventListener("beforeprint", prepPrint);
+  addEventListener("afterprint", unprep);
 
   /* ---------- Automaty: zamiast artu — wabik ---------- */
   function decoy() {

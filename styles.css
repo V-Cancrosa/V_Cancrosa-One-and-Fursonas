@@ -496,3 +496,29 @@ footer { border-top: 1px solid rgba(236,227,211,.06); padding: 2rem 0 3rem; }
   .shoot { display: none; }
   .door, .doorway::before, .spill { transition: none; }
 }
+
+/* ---------- Druk: papierowa wersja strony głównej (wspólne reguły druku są w uni/universe.css) ---------- */
+@media print {
+  :root { --night: #fff; --night-2: #fff; --card: #fff; --ink: #2a2723; --cream: #15130f; --muted: #5b554c;
+    --gold: #855614; --gold-b: #855614; --line: rgba(133, 86, 20, .35); --line-s: rgba(133, 86, 20, .18); --pr-accent: #855614; }
+  .roster, .roster[data-theme] { --bg: #fff; --ink2: #15130f; --muted2: #5b554c; --accent: #855614; --tile: none; --tline: rgba(133, 86, 20, .35); background: none !important; }
+  body { color: var(--ink); }
+  /* dekoracje i rzeczy do klikania */
+  #stars, .constellation, .sky .hint, .city, .roster-bg, .roster-hint, #stage, .quiz-card, #quiz, .doorway, .ig-bar > div > p:not(.kicker), .presets, .wipe { display: none !important; }
+  .ig-face > a { min-height: 0 !important; background: none !important; border: .6pt solid var(--line) !important; border-top: 2pt solid var(--c, #855614) !important; }
+  .ig-post { border: 0 !important; }
+  .sky { padding: 0 0 6mm !important; overflow: visible !important; }
+  .sky-grid { display: block !important; min-height: 0 !important; }
+  .sec { padding: 6mm 0 !important; }
+  .wrap { width: auto !important; max-width: none !important; padding-left: 0 !important; padding-right: 0 !important; }
+  /* postacie: kafle jako zwarta lista z nazwą i numerem */
+  .picks .pick-row { gap: 3mm !important; }
+  .pick { break-inside: avoid; border: .6pt solid var(--line) !important; border-radius: 2mm; padding: 2mm 3mm !important; }
+  /* karty: cienka linia zamiast ciemnego tła */
+  .voice, .art-card, .acct-notice, .proj, .radio { border: .6pt solid var(--line) !important; background: none !important; break-inside: avoid; }
+  .art-card.warn, .acct-notice { border-color: #a4472c !important; }
+  .contact-grid { display: block !important; }
+  .links li { opacity: 1 !important; transform: none !important; }
+  .term .btn.term-link { color: #1f7a3c !important; text-shadow: none !important; }   /* na ekranie czekają, aż drzwi się otworzą */
+  .links a { border-color: var(--line) !important; }
+}

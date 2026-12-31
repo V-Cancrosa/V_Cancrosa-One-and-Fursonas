@@ -223,3 +223,31 @@ footer { padding: 3rem 0; border-top: 1px solid var(--rule); }
 }
 @media (max-width: 420px) { .back span { display: none; } }
 @media (prefers-reduced-motion: reduce) { #snow { display: none; } }
+
+/* ---------- Druk: papierowa karta Zarin (wspólne reguły druku są w uni/universe.css) ---------- */
+@media print {
+  :root { --night: #fff; --night-2: #fff; --graphite: #fff; --graphite-2: #fff; --green: #17773a; --turq: #0d7468; --ice: #1a2a30;
+    --violet: #6b3f8a; --stencil-c: #4a4f55; --ink: #23292d; --muted: #59636b; --rule: rgba(0, 0, 0, .16); --pr-accent: #17773a; }
+  body { background: #fff; color: var(--ink); }
+  section { padding-block: 5mm !important; }
+  .hero { padding: 0 0 4mm !important; }
+  h1, h2, h3, .tag, .pump-num, .sw b, .gift b, .naming .full, details.primer summary { color: #161b1e !important; }
+  /* opalizujący akcent nagłówków: na papierze jednolita zieleń */
+  h2 em { background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--green) !important; animation: none !important; }
+  .roofs, .tools, .pump-btns, .naming .hint { display: none !important; }
+  .pump, .gift, .myr-card, details.primer { background: none !important; break-inside: avoid; }
+  .pump-log span { background: none !important; border: .6pt solid #a8452a; color: #8a3520 !important; }
+  .myr-card { border-color: var(--rule) !important; border-left-color: #8f4a1a !important; }
+  .myr-card .tagline { color: #8f4a1a !important; }
+  .myr-card h3 a, .myr-card .first-i { color: #1d1f22 !important; }
+  .naming { opacity: 1 !important; }
+  .naming .full .p { color: #4a4f55 !important; }
+  /* paleta Zarin w kolorze */
+  .palette .sw { display: block !important; break-inside: avoid; }
+  .sw i { -webkit-print-color-adjust: exact; print-color-adjust: exact; border-color: rgba(0, 0, 0, .15) !important; }
+  .sw.iri i { background: #2fd46b !important; }
+  /* prezenty to treść: rozpakowane */
+  .gift { display: flex !important; flex-direction: column; }
+  .gift .reveal { opacity: 1 !important; transform: none !important; }
+  .gift .tap { display: none !important; }
+}

@@ -377,3 +377,35 @@ html.ecniv { filter: invert(1) hue-rotate(180deg); }
 }
 
 @media (prefers-reduced-motion: reduce) { html { transition: none; } }
+
+/* ---------- Druk: papierowa karta Vince'a (wspólne reguły druku są w uni/universe.css) ---------- */
+@media print {
+  :root { --bg: #fff; --bg-2: #fff; --panel: #fff; --panel-2: #fff; --night: #fff; --rule: rgba(0, 0, 0, .16);
+    --line: rgba(133, 86, 20, .4); --gold: #855614; --gold-deep: #6e470f; --cream: #15130f; --ink: #2a2723; --muted: #5b554c; --pr-accent: #855614; }
+  body { background: #fff; color: var(--ink); }
+  section { padding-block: 5mm !important; }
+  .hero { padding: 0 0 4mm !important; }
+  .hero .wrap { display: block !important; }
+  .motto li { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .motif-big, .scroll-cue, .hero-actions, .marks-tabs, .dp-tabs, .night::before { display: none !important; }
+  /* paleta: próbki drukują się w kolorze (to treść karty postaci) */
+  .coat .band button { display: flex !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .band { height: 20mm; break-inside: avoid; }
+  .schematic svg, .dp-stage svg, .net svg { max-height: 95mm; }
+  .schematic, .dp-stage, .net { break-inside: avoid; }
+  .spec-panel, .person, .night, .shop > *, .plate { background: none !important; break-inside: avoid; }
+  .night { border-color: var(--rule); }
+  .close { display: block !important; }
+  .close .net { max-width: 120mm; margin: 0 auto 5mm; }
+  .person.on { transform: none !important; }
+  /* punkty ref sheetu jako pełna lista zamiast klikania */
+  .spec-panel :is(.num, #specTitle, #specText, #specList), .coat .band + p.mono, #marksText { display: none !important; }
+  .spec-panel .pr-list { display: block !important; margin: 0; padding-left: 1.4em; font-size: 9.5pt; line-height: 1.45; }
+  .spec-panel .pr-list li { margin: 0 0 1.2mm; break-inside: avoid; }
+  .spec-panel .pr-list b { color: var(--cream); }
+  .shop { background: none !important; border: 0 !important; gap: 3mm !important; }
+  .shop > * { border: .6pt solid var(--rule); }
+  /* bez obrazka karta osoby nie trzyma pustej kolumny na awatar, a negatyw z ikonami znika */
+  html[data-guard] .person { grid-template-columns: minmax(0, 1fr) !important; }
+  html[data-guard] .neg-film { display: none !important; }
+}

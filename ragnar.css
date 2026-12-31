@@ -288,3 +288,41 @@ footer { padding: 3rem 0; border-top: 1px solid var(--rule); }
 }
 @media (max-width: 420px) { .back span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .eq, .beams::after { display: none; } }
+
+/* ---------- Druk: papierowa karta Ragnara (wspólne reguły druku są w uni/universe.css) ---------- */
+@media print {
+  :root { --night: #fff; --night-2: #fff; --panel: #fff; --magenta: #b8125e; --cyan: #0e6f80; --lime: #4d6b0f; --purple: #6a3fd6;
+    --cream: #15101c; --ink: #2a2330; --muted: #5c536a; --rule: rgba(0, 0, 0, .16); --pr-accent: #b8125e; }
+  body { background: #fff; color: var(--ink); }
+  section { padding-block: 5mm !important; }
+  h1, h2, h3, .quote, .room-says, .stats dd, .tube b, .ph-status, .ph-head b, .thread .big, .crow .rg, .together,
+  .person h3 a, .night-post header b, .night-post .four { color: #15101c !important; }
+  .contrast-head .v { color: #855614 !important; }
+  .crow .v { color: #2a2723 !important; }
+  .big-card .num { color: rgba(0, 0, 0, .08) !important; }
+  .beams, .eq, .deck, .tubes + p.mono, .slider, .borrow-bar, .ph-foot, .phone .neon { display: none !important; }
+  .hero { padding: 0 0 4mm !important; }
+  .hero .wrap { display: block !important; }
+  .headliner figcaption { position: static !important; transform: none !important; margin-top: 1mm; }
+  .narrator, .big-card, .person, .night-post, .contrast { background: none !important; break-inside: avoid; }
+  .narrator svg.head { max-height: 45mm; }
+  .person .role, .person { --c-ink: color-mix(in srgb, var(--c) 55%, #000); }
+  .person .role { color: var(--c-ink) !important; }
+  .phone { break-inside: avoid; }
+  /* kolory Ragnara: próbki i ubrania w kolorze (to treść karty postaci) */
+  .tubes .tube { display: block !important; break-inside: avoid; }
+  .tube i { height: 12mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .fit { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+  .piece { background: var(--c1) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
+  .piece.borrowed { background: #0b0b0c !important; }
+  /* telefon o 2:14: cała rozmowa, dymki jako obwódki */
+  .call { display: block !important; }
+  .phone { height: auto !important; width: 100% !important; max-width: 120mm; margin: 0 auto; overflow: visible !important; border: .8pt solid var(--rule) !important; background: none !important; break-inside: auto; }
+  .thread { overflow: visible !important; }
+  .thread > * { animation: none !important; break-inside: avoid; }
+  .thread .r { background: none !important; border: .8pt solid var(--magenta); color: #15101c !important; }
+  .thread .v { background: none !important; border: .8pt solid #855614; color: #15101c !important; }
+  .thread .note { color: #4a4055 !important; }
+  .thread .typing { display: none !important; }
+  .thread .call-card { background: none !important; border: .8pt solid #2c7a3d; color: #15101c; }
+}

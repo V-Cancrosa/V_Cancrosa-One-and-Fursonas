@@ -230,3 +230,29 @@ footer { padding: 3rem 0; border-top: 3px solid var(--black); background: #181a1
 }
 @media (max-width: 420px) { .back span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .flake, .steam { display: none; } }
+
+/* ---------- Druk: papierowa karta Myr (wspólne reguły druku są w uni/universe.css) ---------- */
+@media print {
+  :root { --hull: #fff; --hull-2: #fff; --panel: #fff; --steel: #5d646b; --bone: #1d1f22; --rust: #8f4a1a; --rust-2: #8f4a1a;
+    --ink: #2a2c2f; --muted: #5b6168; --black: #fff; --cold: #2f6d9c; --warm: #9a5414; --rule: rgba(0, 0, 0, .16); --pr-accent: #8f4a1a; }
+  body { background: #fff; color: var(--ink); }
+  section { padding-block: 5mm !important; }
+  .hero { padding: 0 0 4mm !important; }
+  .stencil-title { background: none !important; -webkit-text-fill-color: currentColor !important; color: #1d1f22 !important; }
+  .ghost-line { color: rgba(0, 0, 0, .3) !important; }
+  .visor-ctl, .term-in, .term-chips, .plate { display: none !important; }
+  /* wizjer zostaje czarny jak na ekranie, diody jasne */
+  .visor-box { background: none !important; clip-path: none !important; border: .8pt solid var(--rule); break-inside: avoid; }
+  .visor svg, svg.visor { max-height: 55mm; }
+  .visor .led.on { fill: #f2ead8 !important; filter: none !important; }
+  .visor-note { min-height: 0 !important; }
+  .tier { background: none !important; border: .6pt solid currentColor; }
+  .tier.req { color: #3a3f45 !important; } .tier.com { color: #2c6b45 !important; } .tier.unc { color: #8a5a10 !important; } .tier.rare { color: #9a2a20 !important; }
+  /* terminal jako zwykły tekst */
+  .term, .term-bar { background: none !important; color: var(--ink) !important; border-color: var(--rule) !important; }
+  .term-out { height: auto !important; overflow: visible !important; }
+  .term-out .proc { display: none !important; }
+  .zarin-card { background: none !important; break-inside: avoid; }
+  .zarin-card .plate-mini { color: #1d1f22 !important; border: .6pt solid var(--rule); }
+  .zarin-card h3 a { color: #1d1f22 !important; }
+}

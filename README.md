@@ -41,9 +41,15 @@ na stronie głównej odpowiada ten, kto akurat jest w domu; na Kanałach — „
 - `uni/guard.js` (ładuje go `universe.js`; nie działa w studiu):
   prawy klik / przytrzymanie / przeciągnięcie obrazka → zamiast „Zapisz obraz” dymek z kwestią postaci i linkiem do „Narysowali”;
   Ctrl/Cmd+S → postać odmawia; kopiowanie dłuższego tekstu (120+ znaków) → podpis i adres strony w schowku;
-  druk i „zapisz jako PDF” → obrazki znikają, zostaje notka o artystach; przeglądarka sterowana automatem → wabik
+  druk i „zapisz jako PDF” → obrazki znikają (w siatkach razem z miejscem, przy ref sheetach i portretach zostaje niska
+  ramka „art: … — obraz tylko online”), na górze notka o artystach; przeglądarka sterowana automatem → wabik
   „TO NIE JEST ART” zamiast artu; konsola → krótka wiadomość od postaci.
   Tekst da się zaznaczać, klawiatura i czytniki ekranu działają jak dotąd.
+- Wydruk to jasna „karta postaci”, nie zrzut ekranu: każda strona ma w swoim CSS blok `@media print` z papierową paletą
+  (akcent postaci przyciemniony do kontrastu ≥ 4,5:1), a wspólne reguły są w `uni/universe.css`: nagłówek z pełnym adresem,
+  bez pasków i nakładek, bez pustych stron, karty niepocięte, adresy linków zewnętrznych w nawiasie, paleta kolorów
+  w kolorze. Przed drukiem rzeczy „do klikania” rozkładają się same: punkty ref sheetu Vince'a i notatki Toro jako lista,
+  cała rozmowa Ragnara z 2:14, rozwinięte zasady Chipa i prezenty Zarin. Ekran się od tego nie zmienia.
 - Wyłącznik dla właściciela: wpisanie hasła na klawiaturze (gdziekolwiek na stronie, poza polami formularzy)
   przełącza strażnika on/off. Stan zostaje zapamiętany na tym urządzeniu i obowiązuje na wszystkich stronach domeny
   (postacie i Kanały); to samo hasło włącza go z powrotem. Hasła nie ma w kodzie (jest tylko jego skrót) ani tutaj.

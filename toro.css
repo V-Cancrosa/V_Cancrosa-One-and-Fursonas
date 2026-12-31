@@ -237,3 +237,34 @@ footer { padding: 3rem 0; border-top: 1px solid var(--rule); }
   .kanji-bg { display: none; }
 }
 @media (max-width: 420px) { .back span { display: none; } .habits { grid-template-columns: 1fr; } }
+
+/* ---------- Druk: papierowa karta Toro (wspólne reguły druku są w uni/universe.css) ---------- */
+@media print {
+  :root { --night: #fff; --night-2: #fff; --ember: #fff; --brick: #a83a22; --lantern: #8a5a00; --sun: #8a5a00; --leaf: #3d7a28;
+    --cream: #1c1712; --sky: #1f5fae; --ink: #2a2520; --muted: #5a5f6b; --rule: rgba(0, 0, 0, .16); --pr-accent: #8a5a00; }
+  body { background: #fff; color: var(--ink); }
+  section { padding-block: 5mm !important; }
+  .scene, .kanji-bg, .lanterns + p.small, .deed .btn, .deed .stamp { display: none !important; }
+  /* lampiony to paleta Toro: w kolorze */
+  .lanterns .plantern { display: grid !important; break-inside: avoid; }
+  .plantern i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hero { padding: 0 0 4mm !important; }
+  .hero .wrap { display: block !important; }
+  .stage { min-height: 0 !important; justify-content: flex-start; }
+  .stage img.toro { filter: none !important; max-height: 110mm; }
+  .name-grid { align-items: start; }
+  .name-card { aspect-ratio: auto !important; min-height: 45mm; background: none !important; break-inside: avoid; }
+  .name-card .glyph { text-shadow: none !important; }
+  .name-card[data-mode="tora"] .glyph { color: #a8560f !important; }
+  .note-panel, .deed, .aphorism, .person, .bridge-cards > *, .habits > *, .cols > * { background: none !important; break-inside: avoid; }
+  .deed { border: .8pt solid var(--rule); }
+  .deed h3 { color: var(--cream) !important; }
+  .room-wrap { break-inside: avoid; }
+  .aphorism blockquote { min-height: 0 !important; }
+  /* notatki z ref sheetu jako pełna lista zamiast klikania */
+  .note-panel :is(#noteTitle, #noteText) { display: none !important; }
+  .note-panel { min-height: 0 !important; }
+  .note-panel .pr-list { display: block !important; margin: 0; padding-left: 1.4em; font-size: 9.5pt; line-height: 1.45; }
+  .note-panel .pr-list li { margin: 0 0 1.2mm; break-inside: avoid; }
+  .note-panel .pr-list b { color: var(--cream); }
+}

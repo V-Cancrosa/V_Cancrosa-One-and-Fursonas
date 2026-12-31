@@ -280,3 +280,30 @@ footer { padding: 3rem 0; border-top: 2.5px dashed var(--choc-2); }
 
 /* Niski widok: nawigacja Chipa siedzi w treści (nie przykleja się) — patrz char.css */
 @media (max-height: 26rem) { :root .nav { position: relative; top: 0 !important; } }
+
+/* ---------- Druk: papierowa karta Chipa (wspólne reguły druku są w uni/universe.css) ---------- */
+@media print {
+  :root { --cobalt: #1f56b8; --cobalt-2: #1a4594; --sky: #1f5fae; --muted: #6b4e36; --pr-accent: #1f56b8; }
+  body { background: #fff !important; }
+  section { padding-block: 5mm !important; }
+  .cookies + p.mini, .hero-actions, .tools, .cookie-banner, .bell-row, .polaroid .ref-zoom, .polaroid::before, .polaroid::after, .bell-sec::before { display: none !important; }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) !important; }
+  .polaroid { transform: none !important; border: .8pt solid var(--choc); }
+  .polaroid figcaption { position: static !important; margin-top: 2mm; }
+  html[data-guard] .polaroid { padding-bottom: .9rem; }
+  /* sekcja dzwonka: na ekranie biel na kobalcie, na papierze ciemny tekst i kobaltowa linia */
+  .bell-sec { background: none !important; color: var(--ink) !important; border-block: 1.5pt solid var(--cobalt) !important; }
+  .bell-sec h2, .bell-sec p { color: var(--choc) !important; }
+  .bell-sec h2 em, .bell-status { color: var(--cobalt) !important; }
+  .bell-btn svg { max-height: 50mm; }
+  /* ciasteczka-kolory drukują się w kolorze */
+  .cookies .cookie { display: grid !important; }
+  .cookie i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* odwracana karta: obie strony obok siebie, bez lustra */
+  .flip-inner { transform: none !important; min-height: 0 !important; display: grid !important; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .face { position: static !important; transform: none !important; backface-visibility: visible !important; -webkit-backface-visibility: visible !important; box-shadow: none !important; break-inside: avoid; }
+  .person, .face, .polaroid { background: #fff !important; break-inside: avoid; }
+  /* trzy zasady to treść, nie przyciski: rozwinięte */
+  .rules .rule { display: block !important; width: 100%; background: #fff !important; break-inside: avoid; }
+  .rule span.txt { max-height: none !important; opacity: 1 !important; margin-top: 1mm; }
+}

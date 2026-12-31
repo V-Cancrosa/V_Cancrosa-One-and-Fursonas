@@ -642,6 +642,15 @@
     document.getElementById("specText").textContent = text;
   }
 
+  // Druk: wszystkie punkty z opisami naraz — na papierze nie ma czego klikać
+  const specPrint = document.createElement("ol");
+  specPrint.className = "pr-list";
+  document.getElementById("specList").after(specPrint);   // przed podpisem, żeby ten został ostatni (marginesy na ekranie bez zmian)
+  addEventListener("beforeprint", () => specPrint.replaceChildren(...SPOTS.map(s => {
+    const [title, text] = s[CHAR.lang()], li = document.createElement("li"), b = document.createElement("b");
+    b.textContent = title; li.append(b, " — " + text); return li;
+  })));
+
   // ---------- Paleta: kopiowanie ----------
   document.querySelectorAll(".band button").forEach(b => b.addEventListener("click", async () => {
     const ok = await CHAR.copy(b.dataset.hex);
