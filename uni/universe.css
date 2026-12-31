@@ -123,7 +123,7 @@ html[data-guard] img, html[data-guard] video { -webkit-user-drag: none; user-dra
 
   /* podziały stron: karty i figury w całości, nagłówek nie zostaje sam na dole */
   h1, h2, h3, h4, .kicker { break-after: avoid; page-break-after: avoid; break-inside: avoid; }
-  figure, blockquote, li, dl, tr, svg, .uni-pr-ph, [class*="card"] { break-inside: avoid; page-break-inside: avoid; }
+  figure, blockquote, li, dl, tr, svg, footer, .uni-pr-ph, [class*="card"] { break-inside: avoid; page-break-inside: avoid; }
   p { orphans: 3; widows: 3; }
 
   /* linki zewnętrzne pokazują, dokąd prowadzą */
