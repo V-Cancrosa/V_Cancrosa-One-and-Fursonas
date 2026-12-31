@@ -259,10 +259,11 @@
       const r = img.getBoundingClientRect();
       const big = (r.width >= 260 && r.height >= 160) || +img.getAttribute("width") >= 600;
       if (inGrid || !big) return;
-      const cap = caption(img).replace(/\bart by\b/i, T.prArt);
+      // sam artysta w bieżącym języku („art: X — obraz tylko online”); tytuły w data-caption bywają tylko po angielsku
+      const cap = caption(img), who = (cap.match(/\b(?:art|design)(?:\s+by|:)\s+(.+)$/i) || [])[1];
       const ph = document.createElement("div");
       ph.className = "uni-pr-ph";
-      ph.textContent = (cap || T.ill) + " — " + T.online;
+      ph.textContent = (who ? T.prArt + " " + who.trim() : cap || T.ill) + " — " + T.online;
       box.before(ph);
       undo.push(() => ph.remove());
     });
