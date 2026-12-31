@@ -44,6 +44,9 @@ na stronie głównej odpowiada ten, kto akurat jest w domu; na Kanałach — „
   druk i „zapisz jako PDF” → obrazki znikają, zostaje notka o artystach; przeglądarka sterowana automatem → wabik
   „TO NIE JEST ART” zamiast artu; konsola → krótka wiadomość od postaci.
   Tekst da się zaznaczać, klawiatura i czytniki ekranu działają jak dotąd.
+- Wyłącznik dla właściciela: wpisanie hasła na klawiaturze (gdziekolwiek na stronie, poza polami formularzy)
+  przełącza strażnika on/off. Stan zostaje zapamiętany na tym urządzeniu i obowiązuje na wszystkich stronach domeny
+  (postacie i Kanały); to samo hasło włącza go z powrotem. Hasła nie ma w kodzie (jest tylko jego skrót) ani tutaj.
 - Każda strona ma `<meta name="robots" content="noai, noimageai">`, `<meta name="tdm-reservation" content="1">`
   i niewidoczny link-pułapkę `.uni-trap` do `/archiwum/` (labirynt dla botów łamiących `robots.txt` — w repo bramy).
 - Obrazy w `img/` mają w środku metadane XMP (bezstratnie, piksele bez zmian): prawa autorskie, warunki użycia,

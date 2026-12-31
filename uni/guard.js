@@ -13,6 +13,10 @@
      wabik z /archiwum/ (ten sam, który dostają boty łamiące robots.txt);
    - otwarta konsola → krótka wiadomość od postaci.
    Tekst da się zaznaczać, klawiatura i czytniki ekranu działają jak zawsze.
+
+   Wyłącznik dla właściciela: wpisanie na klawiaturze hasła (poza polami formularzy) przełącza strażnika
+   on/off na tym urządzeniu — zapamiętane w localStorage, więc obowiązuje na wszystkich stronach domeny.
+   W kodzie jest tylko skrót hasła (FNV-1a), nie samo hasło.
    ========================================================================== */
 (() => {
   const me = document.currentScript;
@@ -90,22 +94,31 @@
   };
   const line = k => V[who][lang()][k];
   const UI = {
-    pl: { who: "Narysowali →", credits: "Napisy końcowe →", print: "Obrazy na tej stronie należą do ich artystów i nie są drukowane. Lista autorów: " },
-    en: { who: "Drawn by →", credits: "Credits →", print: "The pictures on this page belong to their artists and are not printed. Artist list: " },
+    pl: { guardOff: "Strażnik wyłączony na tym urządzeniu — prawy klik, zapis, druk i kopiowanie działają normalnie. To samo hasło włącza go z powrotem.",
+          guardOn: "Strażnik włączony.", who: "Narysowali →", credits: "Napisy końcowe →", print: "Obrazy na tej stronie należą do ich artystów i nie są drukowane. Lista autorów: " },
+    en: { guardOff: "Guard off on this device — right-click, saving, printing and copying work normally. The same password turns it back on.",
+          guardOn: "Guard on.", who: "Drawn by →", credits: "Credits →", print: "The pictures on this page belong to their artists and are not printed. Artist list: " },
   };
 
-  root.dataset.guard = "on";
+  /* ---------- Wyłącznik (hasło wpisane na klawiaturze) ---------- */
+  const OFF = "uni-guard-off", PASS_LEN = 11, PASS_HASH = 0x2aaa1ec1;
+  const fnv = s => { let h = 0x811c9dc5; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
+  let on = true;
+  try { on = localStorage.getItem(OFF) !== "1"; } catch (e) {}
+  const bot = navigator.webdriver === true || /HeadlessChrome|PhantomJS|SlimerJS|Electron\//.test(navigator.userAgent);
+  const apply = () => { if (on) root.dataset.guard = bot ? "bot" : "on"; else delete root.dataset.guard; };
+  apply();
 
   /* ---------- Dymek z kwestią postaci ---------- */
   let tip, tipTimer;
-  function say(text, withLink) {
+  function say(text, withLink, color) {
     if (!tip) {
       tip = document.createElement("div");
       tip.className = "uni-guard";
       tip.setAttribute("role", "status");
       document.body.append(tip);
     }
-    tip.style.setProperty("--g", V[who].c);
+    tip.style.setProperty("--g", color || V[who].c);
     tip.textContent = text;
     if (withLink) {
       const a = document.createElement("a");
@@ -123,18 +136,31 @@
 
   // Prawy klik i przytrzymanie palcem (Android wysyła contextmenu); na iOS menu wyłącza CSS
   addEventListener("contextmenu", e => {
-    if (e.defaultPrevented || !isArt(e.target)) return;   // strona obsłużyła to sama (np. dzwonek Chipa)
+    if (!on || e.defaultPrevented || !isArt(e.target)) return;   // strona obsłużyła to sama (np. dzwonek Chipa)
     e.preventDefault();
     say(line("art"), true);
   });
   addEventListener("dragstart", e => {
-    if (!isArt(e.target)) return;
+    if (!on || !isArt(e.target)) return;
     e.preventDefault();
   });
 
   // Ctrl/Cmd+S — zapis całej strony
+  let typed = "";
   addEventListener("keydown", e => {
-    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "s" || e.key === "S")) {
+    // wyłącznik: ostatnie znaki wpisane poza polami formularzy
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key && e.key.length === 1 && !inField(e.target)) {
+      typed = (typed + e.key.toLowerCase()).slice(-PASS_LEN);
+      if (typed.length === PASS_LEN && fnv(typed) === PASS_HASH) {
+        typed = "";
+        on = !on;
+        try { on ? localStorage.removeItem(OFF) : localStorage.setItem(OFF, "1"); } catch (err) {}
+        apply();
+        say(UI[lang()][on ? "guardOn" : "guardOff"], false, "#e6ac60");
+      }
+      return;
+    }
+    if (on && (e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "s" || e.key === "S")) {
       e.preventDefault();
       say(line("save"), false);
     }
@@ -144,7 +170,7 @@
   addEventListener("copy", e => {
     const sel = getSelection && getSelection();
     const text = sel ? String(sel) : "";
-    if (text.trim().length < 120 || inField(e.target) || !e.clipboardData) return;
+    if (!on || text.trim().length < 120 || inField(e.target) || !e.clipboardData) return;
     const url = location.href.split("#")[0];
     e.clipboardData.setData("text/plain", text + "\n\n— " + line("sig") + " · " + url);
     e.preventDefault();
@@ -156,10 +182,8 @@
   new MutationObserver(note).observe(root, { attributes: true, attributeFilter: ["lang", "data-lang"] });
 
   /* ---------- Automaty: zamiast artu — wabik ---------- */
-  const bot = navigator.webdriver === true || /HeadlessChrome|PhantomJS|SlimerJS|Electron\//.test(navigator.userAgent);
   function decoy() {
     const fake = BASE + "/archiwum/plik/" + (who === "kanaly" ? "vince" : who) + ".webp";
-    root.dataset.guard = "bot";
     document.querySelectorAll("img").forEach(img => {
       img.removeAttribute("srcset");
       if (!img.src.includes("/archiwum/")) img.src = fake;
@@ -170,6 +194,7 @@
 
   function start() {
     note();
+    if (!on) return;
     if (bot) decoy();
     try {
       console.log("%c" + line("dev"), "font: 600 13px/1.5 system-ui, sans-serif; color: " + V[who].c + "; padding: 6px 0;");
